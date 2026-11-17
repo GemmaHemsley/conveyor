@@ -27,3 +27,8 @@ Lessons Learned
 * Job type and payload will determine what gets done with that job in the future 
 * There will be a job handler in the future to handle those jobs
 * Complete Async checks LockedBy and status so that a worker can only finish its own job 
+
+### 11-16-2026
+* Preserve state by declaring item to be worked above the try catch block 
+* Prevent it from being stale by declaring it inside the while loop 
+

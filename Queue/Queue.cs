@@ -7,7 +7,7 @@ public interface IJobQueue
 {
     Task<QueueItem?> TryDequeueAsync(string workerId, CancellationToken ct); 
     Task<bool> CompleteAsync(long jobId, string workerId, CancellationToken ct);
-    // Task FailAsync(Job job, string workerId, string error, CancellationToken ct); 
+    Task FailAsync(long jobId, string workerId, string error, CancellationToken ct); 
 }
 
 public sealed class SqlJobQueue : IJobQueue
@@ -41,13 +41,24 @@ public sealed class SqlJobQueue : IJobQueue
                 OUTPUT inserted.Id, inserted.JobType, inserted.Payload
                
                 """; 
+    
+    private const string _failSql = """
+                UPDATE dbo.Jobs
+                SET Status = 'Failed', LastError = @Error
+                WHERE Id = @JobId
+                AND Status = 'Processing'
+                AND LockedBy = @WorkerId
+            """;
     public async Task<QueueItem?> TryDequeueAsync(string workerId, CancellationToken ct)
     {
         using (var connection = Open())
         {
             await connection.OpenAsync(ct);            
                 
-            return await connection.QuerySingleOrDefaultAsync<QueueItem>(_dequeueSql, new {WorkerId = workerId});               
+            return await connection.QuerySingleOrDefaultAsync<QueueItem>(new CommandDefinition(
+                                                                _dequeueSql, 
+                                                                new {WorkerId = workerId}, 
+                                                                cancellationToken: ct));               
         }
     }
 
@@ -60,7 +71,7 @@ public sealed class SqlJobQueue : IJobQueue
             var rowsAffected = await connection.ExecuteAsync(
                     new CommandDefinition(
                         _completeSql,
-                            new {JobId = jobId, WorkerId = @workerId},
+                            new {JobId = jobId, WorkerId = workerId},
                             cancellationToken: ct
                     ));
 
@@ -68,5 +79,19 @@ public sealed class SqlJobQueue : IJobQueue
         }
     }
 
+    public async Task FailAsync(long jobId, string workerId, string error, CancellationToken ct)
+    {
+        using (var connection = Open())
+        {
+            await connection.OpenAsync(ct);
+
+            var rowsAffected = await connection.ExecuteAsync(
+                    new CommandDefinition(
+                        _failSql,
+                            new {JobId = jobId, WorkerId = @workerId, Error = error},
+                            cancellationToken: ct
+                    ));            
+        }
+    }
 
 }

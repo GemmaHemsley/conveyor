@@ -6,12 +6,13 @@ public class Worker(ILogger<Worker> logger, IJobQueue jobQueue, IOptions<QueueOp
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var workerId = $"{Environment.MachineName}{Environment.ProcessId}"; 
+        var workerId = $"{Environment.MachineName}{Environment.ProcessId}";          
         while (!stoppingToken.IsCancellationRequested)
         {
+            QueueItem? item = null;
             try
             {
-                var item = await jobQueue.TryDequeueAsync(workerId, stoppingToken);
+                item = await jobQueue.TryDequeueAsync(workerId, stoppingToken);
 
                 if (item is  null)
                 {
@@ -28,10 +29,25 @@ public class Worker(ILogger<Worker> logger, IJobQueue jobQueue, IOptions<QueueOp
                     }
                 }
             }
+            catch(OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break; 
+            }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Worker loop error"); 
-                await Task.Delay(configuration.Value.PollInterval, stoppingToken); 
+                if (item is not null)
+                {
+                    try
+                    {
+                        await jobQueue.FailAsync(item.Id, workerId, ex.ToString(), stoppingToken);  
+                    }
+                    catch(Exception failEx)
+                    {
+                        logger.LogError(failEx, "Could not mark job {JobId} as failed", item.Id); 
+                    }
+                }
+               
             }
         }
     }

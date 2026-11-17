@@ -12,4 +12,5 @@ public sealed class Job
     public string? LockedBy { get; set; }
     public DateTime? LockedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public string? LastError { get; set; }
 }
