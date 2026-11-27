@@ -9,6 +9,7 @@ public interface IJobQueue
     Task<QueueItem?> TryDequeueAsync(string workerId, CancellationToken ct); 
     Task<bool> CompleteAsync(long jobId, string workerId, CancellationToken ct);
     Task FailAsync(long jobId, string workerId, string error, CancellationToken ct); 
+    Task<JobStatus?> GetJobAsync(long id, CancellationToken ct); 
 }
 
 public sealed class SqlJobQueue : IJobQueue
@@ -51,6 +52,13 @@ public sealed class SqlJobQueue : IJobQueue
                 AND Status = 'Processing'
                 AND LockedBy = @WorkerId
             """;
+
+    private const string _getJobSql = """
+            SELECT Id, Status, Attempts 
+            FROM dbo.Jobs
+            WHERE Id = @JobId
+
+    """;
     public async Task<QueueItem?> TryDequeueAsync(string workerId, CancellationToken ct)
     {
         using (var connection = Open())
@@ -93,6 +101,18 @@ public sealed class SqlJobQueue : IJobQueue
                             new {JobId = jobId, WorkerId = @workerId, Error = error},
                             cancellationToken: ct
                     ));            
+        }
+    }
+
+    public async Task<JobStatus?> GetJobAsync(long jobId, CancellationToken ct)
+    {
+        using (var connection = Open())
+        {
+            await connection.OpenAsync(ct); 
+            return await connection.QuerySingleOrDefaultAsync<JobStatus>(new CommandDefinition( 
+                                                                        _getJobSql, 
+                                                                        new {JobId = jobId},
+                                                                        cancellationToken: ct));
         }
     }
 

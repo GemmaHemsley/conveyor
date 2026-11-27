@@ -32,6 +32,7 @@ Lessons Learned
 * Preserve state by declaring item to be worked above the try catch block 
 * Prevent it from being stale by declaring it inside the while loop 
 
-### 11-26-2026
+### 11-27-2026
 * It is good to separate a repo into various projects within solution. Using a class library for the queue logic is better than having it in the same project as the worker. 
+* when building out a worker queue, with Core, Worker, and API, the API and Worker do not know about each other. The Worker processes jobs while the API can be used to see the status of those jobs and to enqueue something. 
 
