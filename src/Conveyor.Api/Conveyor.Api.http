@@ -1,0 +1,6 @@
+@Conveyor.Api_HostAddress = http://localhost:5104
+
+GET {{Conveyor.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

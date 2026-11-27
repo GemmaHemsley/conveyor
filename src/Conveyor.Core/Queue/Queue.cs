@@ -1,7 +1,8 @@
-using conveyor.Models; 
 using Dapper; 
 using Microsoft.Data.SqlClient; 
 using Microsoft.Extensions.Options; 
+
+namespace Conveyor.Core;
 
 public interface IJobQueue
 {
@@ -20,7 +21,8 @@ public sealed class SqlJobQueue : IJobQueue
 
     private const string _completeSql = """
                 UPDATE dbo.Jobs 
-                SET Status = 'Complete' 
+                SET Status = 'Complete', 
+                CompletedAt = SYSUTCDATETIME()
                 WHERE Id = @JobId 
                 AND Status = 'Processing'
                 AND LockedBy = @WorkerId

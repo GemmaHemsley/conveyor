@@ -11,7 +11,9 @@ CREATE TABLE dbo.Jobs (
     RunAfter   DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
     LockedBy   NVARCHAR(100) NULL,
     LockedAt   DATETIME2     NULL,
-    CreatedAt  DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
+    CreatedAt  DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
+    LastError  NVARCHAR(MAX) NULL,
+    CompletedAt DATETIME2(7) NULL
 );
 -- equality column, then the ORDER BY columns; the range filter goes in INCLUDE
 CREATE INDEX IX_Jobs_Dequeue ON dbo.Jobs (Status, Priority DESC, Id) INCLUDE (RunAfter);

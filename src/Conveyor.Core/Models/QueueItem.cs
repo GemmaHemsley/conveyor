@@ -1,3 +1,5 @@
+namespace Conveyor.Core;
+
 public sealed record QueueItem
 {
     public long Id {get; init;}

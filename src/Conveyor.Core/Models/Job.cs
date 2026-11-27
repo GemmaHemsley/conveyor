@@ -1,4 +1,4 @@
-namespace conveyor.Models;
+namespace Conveyor.Core;
 
 public sealed class Job
 {

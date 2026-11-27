@@ -1,3 +1,5 @@
+namespace Conveyor.Core;
+
 public sealed class QueueOptions
 {
     public string ConnectionString {get; set; } = ""; 
