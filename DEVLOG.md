@@ -35,4 +35,9 @@ Lessons Learned
 ### 11-27-2026
 * It is good to separate a repo into various projects within solution. Using a class library for the queue logic is better than having it in the same project as the worker. 
 * when building out a worker queue, with Core, Worker, and API, the API and Worker do not know about each other. The Worker processes jobs while the API can be used to see the status of those jobs and to enqueue something. 
-
+* User secrets are a development convenience. They don't exist outside my machine. 
+* Environment variables are used elsewhere, and configuring them depends on where the app lives. 
+    * docker: use -e or --env flag
+    * Kubernetes: stored in Secret and expose as env var (valueFrom...)
+    * Azure App Service...etc: config or app-settings page, key vault, or secrets manager
+    * linux server: Environment= lines or EnvironmentFile=
