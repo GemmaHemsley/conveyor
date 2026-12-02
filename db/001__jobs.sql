@@ -17,19 +17,3 @@ CREATE TABLE dbo.Jobs (
 );
 -- equality column, then the ORDER BY columns; the range filter goes in INCLUDE
 CREATE INDEX IX_Jobs_Dequeue ON dbo.Jobs (Status, Priority DESC, Id) INCLUDE (RunAfter);
-
-INSERT dbo.Jobs (JobType, Payload)
-VALUES ('Echo','{"n":1}'),('Echo','{"n":2}'),('Echo','{"n":3}');
-
-BEGIN TRAN;
-WITH next AS (
-    SELECT TOP (1) *
-    FROM dbo.Jobs WITH (UPDLOCK, READPAST, ROWLOCK)
-    WHERE Status = 'Queued' AND RunAfter <= SYSUTCDATETIME()
-    ORDER BY Priority DESC, Id
-)
-UPDATE next
-SET Status = 'Processing', LockedBy = 'worker-A',
-    LockedAt = SYSUTCDATETIME(), Attempts = Attempts + 1
-OUTPUT inserted.Id, inserted.JobType, inserted.Payload
-COMMIT;

@@ -67,9 +67,11 @@ Both the worker and the API reference Core and register `SqlJobQueue` as `IJobQu
 
 ### 1. Create the database
 
-Run [`db/001__jobs.sql`](db/001__jobs.sql) against your server. It creates the `Conveyor` database, the `dbo.Jobs` table, and the dequeue index.
+Run [`db/001__jobs.sql`](db/001__jobs.sql) against your server. It only creates the schema: the `Conveyor` database, the `dbo.Jobs` table, and the dequeue index. It inserts no data.
 
-The script ends with a few lines that seed three jobs and run a test dequeue inside an open transaction. That leaves one job claimed by `worker-A`. For a clean start, run [`db/dev_reset_and_seed.sql`](db/dev_reset_and_seed.sql) afterwards. It deletes every row and seeds 20 `Echo` jobs, so use it on a dev database only.
+To get jobs to process, run [`db/dev_reset_and_seed.sql`](db/dev_reset_and_seed.sql). It deletes every row and seeds 20 `Echo` jobs, so use it on a dev database only.
+
+[`db/scratch_dequeue_test.sql`](db/scratch_dequeue_test.sql) is an optional scratch script, not part of setup. It seeds three jobs and runs the dequeue statement by hand as `worker-A`, which leaves one job in `Processing`.
 
 ### 2. Configure the connection string
 
