@@ -1,8 +1,6 @@
 # Conveyor
 
-A job queue built on SQL Server, written in .NET 10. Jobs live in a single table. Any number of workers can pull jobs from it at the same time, and each job is claimed by exactly one worker. A small HTTP API reports on job status.
-
-This is a learning project. The goal is to understand how a queue works underneath: locking, atomic updates, worker loops, and dependency injection. It does not wrap an existing queue library.
+A job queue built on SQL Server, written in .NET 10. Jobs live in a single table. Any number of workers can pull jobs from it at the same time, and each job is claimed by exactly one worker. A small HTTP API reports on job status. It does not wrap an existing queue library.
 
 ## How it works
 
@@ -48,7 +46,7 @@ OUTPUT inserted.Id, inserted.JobType, inserted.Payload
 - `ROWLOCK` keeps the lock to one row, so neighbouring rows stay available.
 - An index on `(Status, Priority DESC, Id)` keeps the query from scanning the whole table.
 
-`CompleteAsync` and `FailAsync` only change a job if it's still `Processing` and `LockedBy` matches the calling worker, so a worker can only finish its own jobs. More detail on the hints is in [`docs/queue-design.md`](docs/queue-design.md).
+`CompleteAsync` and `FailAsync` only change a job if it's still `Processing` and `LockedBy` matches the calling worker, so a worker can only finish its own jobs.
 
 ## Projects
 
