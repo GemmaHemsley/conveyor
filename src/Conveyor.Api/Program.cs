@@ -26,6 +26,13 @@ app.MapGet("/jobs/{id}", async (IJobQueue queue, long id, CancellationToken ct) 
     return job is null ? Results.NotFound() : Results.Ok(job);
 });
 
+app.MapPost("/jobs", async (IJobQueue queue, long id, string workerId, CancellationToken ct) => 
+{
+    var completed = await queue.CompleteAsync(id, workerId, ct);
+    return completed ? Results.NoContent() : Results.Conflict(); 
+    
+});
+
 app.Run();
 
 
