@@ -41,3 +41,6 @@ Lessons Learned
     * Kubernetes: stored in Secret and expose as env var (valueFrom...)
     * Azure App Service...etc: config or app-settings page, key vault, or secrets manager
     * linux server: Environment= lines or EnvironmentFile=
+
+### 12-02-2026
+* use results.Conflict for a return code when complete has no result, since the id or worker might not exist. 
