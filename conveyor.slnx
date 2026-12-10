@@ -4,4 +4,7 @@
     <Project Path="src/Conveyor.Core/Conveyor.Core.csproj" />
     <Project Path="src/Conveyor.Worker/Conveyor.Worker.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Conveyor.Core.Tests/Conveyor.Core.Tests.csproj" />
+  </Folder>
 </Solution>

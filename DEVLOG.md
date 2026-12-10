@@ -44,3 +44,13 @@ Lessons Learned
 
 ### 12-02-2026
 * use results.Conflict for a return code when complete has no result, since the id or worker might not exist. 
+
+### 12-03-2026
+* testcontainers is an open source library that can spin up temporary Docker containers to test real dependencies that cannot be mocked. 
+* IAsyncLifetime is an xUnit interface - it allows you to run async setup and cleanup around tests or fixtures. 
+* a 'fixture' is a reusable setup or environment shared acrossed tests. 
+
+### 12-09-2026
+* .NET has a SqlConnectionStringBuilder class so that you can create and manage connection strings. 
+* Test containers provides the ExecScriptAsync method to execute test scripts. 
+* IClassFixture<TFixture> (Testcontainers) lets you spin up a Docker container and share it across al tests within a single test class. 
