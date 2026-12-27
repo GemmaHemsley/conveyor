@@ -54,3 +54,7 @@ Lessons Learned
 * .NET has a SqlConnectionStringBuilder class so that you can create and manage connection strings. 
 * Test containers provides the ExecScriptAsync method to execute test scripts. 
 * IClassFixture<TFixture> (Testcontainers) lets you spin up a Docker container and share it across al tests within a single test class. 
+
+### 12-26-2026
+* you don't need the DI container to get IOptions. Use the static helper Options.Create
+* make sure to clean up the table during initialization to avoid leftover data from past tests. Do this using InitializeAsync. 

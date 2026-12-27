@@ -19,7 +19,7 @@ public class MsSqlContainerFixture : IAsyncLifetime
         if (result.ExitCode != 0)
         {
             throw new InvalidOperationException($"Schema script failed: {result.Stderr} {result.Stdout}"); 
-        }
+        }        
     }
 
     public async Task DisposeAsync() => await _container.DisposeAsync();     
