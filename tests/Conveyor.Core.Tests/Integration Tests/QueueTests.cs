@@ -108,4 +108,50 @@ public class QueueTests(MsSqlContainerFixture fixture) : IClassFixture<MsSqlCont
         Assert.Equal("Processing", job.Status);
         Assert.Equal(1, job.Attempts);
     }
+
+    [Fact] public async Task Complete_sets_status_and_returns_true()
+    {
+        // arrange 
+        await using var connection = new SqlConnection(fixture.ConnectionString); 
+        var sql = @$"INSERT INTO dbo.Jobs (JobType, Payload, Priority)
+                    VALUES ('TestJob', 'n:1', 1)";
+        await connection.ExecuteAsync(sql); 
+
+        // act
+        var job = await _sut.TryDequeueAsync("worker-1", default); 
+
+        var isCompleted = await _sut.CompleteAsync(job.Id, "worker-1", default); 
+
+        var jobRow = await connection.QuerySingleAsync<Job>(new CommandDefinition(
+            "SELECT Status FROM dbo.Jobs WHERE Id = @Id",
+            new { Id = job.Id },
+            cancellationToken: default));
+
+        // assert
+        Assert.True(isCompleted); 
+        Assert.Equal("Complete", jobRow.Status);         
+
+    }
+
+    [Fact]
+    public async Task Fail_sets_status_and_error()
+    {
+         // arrange 
+        await using var connection = new SqlConnection(fixture.ConnectionString); 
+        var sql = @$"INSERT INTO dbo.Jobs (JobType, Payload, Priority)
+                    VALUES ('TestJob', 'n:1', 1)";
+        await connection.ExecuteAsync(sql); 
+
+        // act
+        var job = await _sut.TryDequeueAsync("worker-1", default); 
+        await _sut.FailAsync(job.Id, "worker-1", "Test Exception", default); 
+        var jobRow = await connection.QuerySingleAsync<Job>(new CommandDefinition(
+            "SELECT Status, LastError FROM dbo.Jobs WHERE Id = @Id",
+            new { Id = job.Id },
+            cancellationToken: default));
+
+        // assert
+        Assert.Equal("Test Exception", jobRow.LastError); 
+        Assert.Equal("Failed", jobRow.Status); 
+    }
 }
