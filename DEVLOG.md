@@ -58,3 +58,10 @@ Lessons Learned
 ### 12-26-2026
 * you don't need the DI container to get IOptions. Use the static helper Options.Create
 * make sure to clean up the table during initialization to avoid leftover data from past tests. Do this using InitializeAsync. 
+
+### 01-01-2027
+* when a job fails, it needs to be retried. That is, put it back in Queued status.
+* use exponential backoff, meaning wait after each failure to give struggling dependencies time to recover. 
+* use jitter, meaning randomize the wait so jobs that fail together don't all retry together. 
+* use a max amount of retries and when reached, mark the job as dead. 
+* Store TimeSpans in config as "00:00:00" - hh:mm:ss
